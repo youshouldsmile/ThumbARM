@@ -1,9 +1,17 @@
-# ThumbARM
+<p align="center">
+  <img src="assets/thumbarm.png" width="128" alt="ThumbARM Logo" />
+</p>
 
-**Instant, native Windows 11 ARM64 video thumbnails in File Explorer — written in Rust & C++.**
+<h1 align="center">ThumbARM</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20ARM64-0078D6.svg)](#installation)
+<p align="center">
+  <strong>Instant, native Windows 11 ARM64 video thumbnails in File Explorer — written in Rust &amp; C++.</strong>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2011%20ARM64-0078D6.svg" alt="Windows 11 ARM64" />
+</p>
 
 ## Why ThumbARM?
 

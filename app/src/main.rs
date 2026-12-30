@@ -49,6 +49,8 @@ enum BgEvent {
     FfmpegInstallDone(Result<Option<String>, String>),
 }
 
+const APP_ICON_PNG: &[u8] = include_bytes!("../assets/icon_64.png");
+
 struct ThumbArmApp {
     lang: Lang,
     tab: Tab,
@@ -56,6 +58,7 @@ struct ThumbArmApp {
     status: SystemStatus,
     custom_ext_input: String,
     toast: Option<(String, bool)>, // (message, is_error)
+    logo_texture: Option<TextureHandle>,
     preview_texture: Option<TextureHandle>,
     last_extract: Option<ExtractResult>,
     bench_state: Option<BenchProgress>,
@@ -67,6 +70,16 @@ impl ThumbArmApp {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         apply_modern_theme(&cc.egui_ctx);
         let (settings, status) = load_settings_and_status();
+        let logo_texture = eframe::icon_data::from_png_bytes(APP_ICON_PNG)
+            .ok()
+            .map(|ic| {
+                let img = ColorImage::from_rgba_unmultiplied(
+                    [ic.width as usize, ic.height as usize],
+                    &ic.rgba,
+                );
+                cc.egui_ctx
+                    .load_texture("thumbarm_logo", img, TextureOptions::LINEAR)
+            });
         Self {
             lang: Lang::detect_system(),
             tab: Tab::Dashboard,
@@ -74,6 +87,7 @@ impl ThumbArmApp {
             status,
             custom_ext_input: String::new(),
             toast: None,
+            logo_texture,
             preview_texture: None,
             last_extract: None,
             bench_state: None,
@@ -303,19 +317,23 @@ impl eframe::App for ThumbArmApp {
             )
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    // Brand badge
-                    Frame::new()
-                        .fill(Color32::from_rgb(37, 99, 235))
-                        .corner_radius(CornerRadius::same(8))
-                        .inner_margin(Margin::symmetric(9, 5))
-                        .show(ui, |ui| {
-                            ui.label(
-                                RichText::new("TA")
-                                    .strong()
-                                    .size(15.0)
-                                    .color(Color32::WHITE),
-                            );
-                        });
+                    // Brand icon
+                    if let Some(logo) = &self.logo_texture {
+                        ui.image((logo.id(), Vec2::splat(36.0)));
+                    } else {
+                        Frame::new()
+                            .fill(Color32::from_rgb(37, 99, 235))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(9, 5))
+                            .show(ui, |ui| {
+                                ui.label(
+                                    RichText::new("TA")
+                                        .strong()
+                                        .size(15.0)
+                                        .color(Color32::WHITE),
+                                );
+                            });
+                    }
                     ui.add_space(6.0);
                     ui.vertical(|ui| {
                         ui.horizontal(|ui| {
@@ -909,12 +927,18 @@ fn apply_modern_theme(ctx: &egui::Context) {
 }
 
 fn main() -> eframe::Result<()> {
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("ThumbARM — Windows 11 ARM64 Video Thumbnails")
+        .with_inner_size([760.0, 660.0])
+        .with_min_inner_size([640.0, 520.0])
+        .with_drag_and_drop(true);
+
+    if let Ok(icon) = eframe::icon_data::from_png_bytes(APP_ICON_PNG) {
+        viewport = viewport.with_icon(icon);
+    }
+
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("ThumbARM — Windows 11 ARM64 Video Thumbnails")
-            .with_inner_size([760.0, 660.0])
-            .with_min_inner_size([640.0, 520.0])
-            .with_drag_and_drop(true),
+        viewport,
         ..Default::default()
     };
 
