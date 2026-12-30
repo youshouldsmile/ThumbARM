@@ -1,0 +1,6 @@
+LIBRARY ThumbARMProvider
+EXPORTS
+    DllCanUnloadNow PRIVATE
+    DllGetClassObject PRIVATE
+    ThumbARM_TestExtract
+    ThumbARM_FreeBuffer

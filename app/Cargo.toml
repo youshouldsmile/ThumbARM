@@ -1,0 +1,31 @@
+[package]
+name = "thumbarm"
+version = "1.0.0"
+edition = "2021"
+description = "Instant native Windows 11 ARM64 video thumbnail provider & manager"
+license = "MIT"
+repository = "https://github.com/youshouldsmile/ThumbARM"
+
+[[bin]]
+name = "ThumbARM"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["wgpu", "default_fonts"] }
+egui = "0.31"
+rfd = "0.15"
+winreg = "0.55"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Shell",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+debug = false
